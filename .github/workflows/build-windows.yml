@@ -27,8 +27,8 @@ jobs:
             Select-Object -First 1
 
           if ($null -eq $manifest) {
-            throw "Cargo.toml was not found. Make sure the Rakushka source files were uploaded to this repository."
+            throw "Cargo.toml was not found in the repository."
           }
 
-          $projectDir = $manifest.Directory.FullName
           "manifest=$($manifest.FullName)" >> $env:GITHUB_OUTPUT
+          Write-Host "Found Cargo.toml: $($manifest.FullName)"
