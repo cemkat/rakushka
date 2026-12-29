@@ -12,11 +12,23 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Build
-        run: cargo build --release
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Rakushka-Windows-x64
-          path: target/release/rakushka.exe
+      - name: Get source code
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Find Cargo.toml
+        id: locate
+        shell: pwsh
+        run: |
+          $manifest = Get-ChildItem -Path $env:GITHUB_WORKSPACE -Filter Cargo.toml -File -Recurse |
+            Where-Object { $_.FullName -notmatch '[\\/](target|\.git)[\\/]' } |
+            Select-Object -First 1
+
+          if ($null -eq $manifest) {
+            throw "Cargo.toml was not found. Make sure the Rakushka source files were uploaded to this repository."
+          }
+
+          $projectDir = $manifest.Directory.FullName
+          "manifest=$($manifest.FullName)" >> $env:GITHUB_OUTPUT
